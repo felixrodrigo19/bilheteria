@@ -28,15 +28,9 @@ public class EventController {
                                             @RequestParam(required = false, defaultValue = "true") boolean asc,
                                             @RequestParam(required = false) String venue,
                                             @RequestParam(required = false) LocalDateTime date,
-                                            @RequestParam(required = false) String name,
-                                            @RequestParam(required = false) String description) {
-        EventFilter filter = new EventFilter(
-                venue,
-                date,
-                name,
-                description,
-                new PageQuery(page, size, sort, asc)
-        );
+                                            @RequestParam(required = false) String q) {
+
+        EventFilter filter = new EventFilter(venue, date, q, new PageQuery(page, size, sort, asc));
 
         return PageResponse.from(searchEvents.execute(filter), EventDto::from);
     }

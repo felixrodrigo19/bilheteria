@@ -6,7 +6,6 @@ import java.time.LocalDateTime;
 
 public record EventFilter(String venue,
                           LocalDateTime date,
-                          String name,
-                          String description,
+                          String q,
                           PageQuery pageQuery) {
 }
