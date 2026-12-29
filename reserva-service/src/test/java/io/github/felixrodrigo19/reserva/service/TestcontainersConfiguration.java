@@ -14,7 +14,8 @@ class TestcontainersConfiguration {
 	@Bean
 	@ServiceConnection
 	KafkaContainer kafkaContainer() {
-		return new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.3.1"));
+		// Imagem com JVM: o binário nativo (kafka-native) sofre segfault intermitente ao iniciar no CI
+		return new KafkaContainer(DockerImageName.parse("apache/kafka:4.3.1"));
 	}
 
 	@Bean
