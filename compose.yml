@@ -29,7 +29,6 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0   # consumidor começa a ler na hora
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"    # tópico só nasce pelo NewTopic da aplicação
     healthcheck:
-      # A imagem nativa não traz os scripts do Kafka; o bash testa se a porta interna já aceita conexão
       test: [ "CMD", "bash", "-c", "</dev/tcp/localhost/29092" ]
       interval: 5s
       timeout: 3s
@@ -41,42 +40,54 @@ services:
     ports:
       - "5432:5432"
     env_file:
-      - .env
+      - reserva-service/.env
     volumes:
       - reserva-data:/var/lib/postgresql
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   cache:
     image: valkey/valkey:9.1
     ports:
       - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "valkey-cli", "ping" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
+  reserva-service:
+    build:
+      context: .
+      dockerfile: reserva-service/Dockerfile
+    ports:
+      - "8080:8081"
+    env_file:
+      - reserva-service/.env
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    depends_on:
+      kafka:
+        condition: service_healthy
+      reserva-db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8081/api/actuator/health" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
 
 volumes:
   reserva-data:
-
-#
-#  reserva-service:
-#    build: ./reserva-service
-#    ports:
-#      - "8080:8080"                       # o único serviço com API pública
-#    environment:
-#      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-#    depends_on:
-#      kafka:
-#        condition: service_healthy
-#
-#  pagamento-service:
-#    build: ./pagamento-service
-#    environment:
-#      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-#    depends_on:
-#      kafka:
-#        condition: service_healthy
-#
-#  notificacao-service:
-#    build: ./notificacao-service
-#    environment:
-#      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:29092
-#    depends_on:
-#      kafka:
-#        condition: service_healthy
