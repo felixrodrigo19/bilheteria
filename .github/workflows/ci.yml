@@ -1,0 +1,23 @@
+name: CI
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_DB: reserva
+      POSTGRES_USER: reserva
+      POSTGRES_PASSWORD: reserva
+      SEED_SCALE: 0.01
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: '25'
+          cache: maven
+      - run: ./mvnw -B verify

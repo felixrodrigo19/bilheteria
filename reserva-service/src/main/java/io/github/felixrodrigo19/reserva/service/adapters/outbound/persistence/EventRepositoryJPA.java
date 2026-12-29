@@ -31,11 +31,9 @@ public class EventRepositoryJPA implements IEventRepository {
     private static final Sort RELEVANCE_SORT = Sort.by(Sort.Direction.DESC, "relevance").and(DEFAULT_SORT);
 
     private final EventRepository repository;
-    private final EventMapper mapper;
 
-    public EventRepositoryJPA(EventRepository repository, EventMapper mapper) {
+    public EventRepositoryJPA(EventRepository repository) {
         this.repository = repository;
-        this.mapper = mapper;
     }
 
     @Override
